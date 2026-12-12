@@ -1,15 +1,8 @@
 # Local Docker fixture
 
-These scripts create exactly three deterministic dummy email/password users,
-their profiles, and nine varied availability slots. They are privileged SQL
-fixtures for the local Supabase Docker database; they are not part of the
-application seed and must never be run against a hosted/remote project.
+Use these scripts only with local Supabase Docker. They create three dummy users and nine availability slots.
 
-Start local Supabase as usual, then confirm the database URL and host port with
-`npx supabase status`. With the checked-in `supabase/config.toml`, run the
-following localhost command. (The SQL guard intentionally uses an explicit
-session marker; PostgreSQL reports its container-internal port as 5432, not
-the host-exposed port 54322.)
+Confirm the localhost database and port with `npx supabase status`. The SQL guard requires the explicit session marker because PostgreSQL sees the internal port, not the host port.
 
 ```sh
 PGOPTIONS='-c app.supabase_local_fixture=true' \
@@ -17,8 +10,7 @@ PGOPTIONS='-c app.supabase_local_fixture=true' \
   -v ON_ERROR_STOP=1 -f supabase/local/fixture.sql
 ```
 
-`psql` をホストに入れていない場合は、同じ操作を Docker 内の
-PostgreSQL クライアントで実行できます。
+If `psql` is unavailable on the host, run it in Docker:
 
 ```sh
 docker cp supabase/local/fixture.sql supabase_db_EventCalendar_App:/tmp/eventcalendar-fixture.sql
@@ -38,8 +30,5 @@ PGOPTIONS='-c app.supabase_local_fixture=true' \
   -v ON_ERROR_STOP=1 -f supabase/local/cleanup.sql
 ```
 
-Docker 経由では `fixture.sql` を `cleanup.sql` に置き換えて同様に実行します。
-
-For a complete local database reset (which also reruns configured migrations
-and seeds), use `npx supabase db reset`; no fixture script is loaded by that
-command unless explicitly run afterward.
+For Docker cleanup, substitute `cleanup.sql` for `fixture.sql` in the source and container paths of both Docker commands.
+`npx supabase db reset` resets the local database, including its migrations and seeds. Fixture loading is manual.

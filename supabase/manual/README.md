@@ -1,21 +1,10 @@
 # Manual real-user UI fixture
 
-These SQL Editor scripts create and remove a small UI fixture for three real
-Google-authenticated users. They deliberately bypass `public.set_availability`
-so the rows retain simple, predictable ranges for UI testing; this is **not**
-the normal `supabase/seed.sql` flow.
+Use these privileged SQL Editor scripts to test with three real Google-authenticated users. They bypass `public.set_availability` to preserve predictable ranges.
 
-Before running either script, edit the three email placeholders and the
-`start_date` / `end_date` placeholders. Dates are plain JST calendar dates
-(inclusive). The three users must have logged in once so that Supabase has
-created both `auth.users` and their `public.profiles` rows. Each account must
-also be enabled in `public.allowed_emails` and have a non-empty nickname.
+Before running either script, set the three email placeholders and inclusive JST `start_date` / `end_date`. Each user must have logged in once, have an enabled allowlist entry and have a profile with a non-empty nickname.
 
-Run `real_google_ui_fixture.sql` first in the Supabase SQL Editor. It aborts
-before inserting if the three accounts cannot be resolved exactly, if the date
-window is empty/invalid, or if any target user/date cell contains a non-fixture
-slot. Run `cleanup_real_google_ui_fixture.sql` separately when finished; it
-reports the exact deterministic fixture rows before deleting them.
+1. Run [real_google_ui_fixture.sql](real_google_ui_fixture.sql). It aborts for unresolved users, invalid date ranges, or existing non-fixture slots for the selected users and dates.
+2. Run [cleanup_real_google_ui_fixture.sql](cleanup_real_google_ui_fixture.sql) separately. It reports and deletes only the deterministic fixture rows.
 
-Neither script inserts or updates `auth.users` or `public.profiles`, and the
-cleanup does not delete by broad user or date criteria.
+Both scripts leave authentication users and profiles untouched.
