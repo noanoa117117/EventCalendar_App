@@ -1,3 +1,35 @@
+# 依存関係のセキュリティ対応（2026-12-12）
+
+Node.js 22.24.0 と npm 10.9.9 で lockfile を更新しました。Node.js 22・24・26 系の最低バージョンを、[12月のセキュリティリリース](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)に揃えました。
+
+| 対象 | 更新前 | 更新後 |
+| --- | --- | --- |
+| Node.js（`.nvmrc`） | 22.23.4 | 22.24.0 |
+| Next.js / eslint-config-next | 16.4.2 | 16.5.1 |
+| React / React DOM | 19.2.9 | 19.3.1 |
+| Supabase JS | 2.112.2 | 2.120.0 |
+| Supabase SSR | 0.12.4 | 0.12.7 |
+| Supabase CLI | 2.111.0 | 2.122.1 |
+| OpenNext Cloudflare | 1.20.13 | 1.21.0 |
+| Wrangler | 4.152.0 | 4.173.1 |
+| Tailwind CSS / @tailwindcss/postcss | 4.3.3 | 4.3.5 |
+| @types/node | 20.19.43 | 22.20.8 |
+| shadcn | 4.22.1 | 4.24.1 |
+| jose | 6.2.8 | 6.3.1 |
+
+`npm audit fix` で互換範囲の間接依存を更新しました。`@node-minify/terser` が 5.46.0 を固定しているため、この依存元に限定した override で [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44) の修正版を指定し、5.51.4 に更新しました。依存元が修正版に更新した時点で override の削除と再監査を行います。
+
+| 監査範囲 | 更新前 | 更新後 |
+| --- | --- | --- |
+| `npm audit` | 27（Critical 1、High 6、Moderate 20） | 0 |
+| `npm audit --omit=dev` | 11（Critical 1、High 3、Moderate 7） | 0 |
+
+更新前はコミット `13a2831` の lockfile を同日に再監査した実測値です。
+
+Node.js 22.24.0 で `npm ci --no-audit`、`npm test`（87件）、`tsc --noEmit`、`npm run lint`、`npm run build`、`npm run build:worker` が成功しました。Next.js の `middleware` 非推奨警告が引き続き表示されます。
+
+---
+
 # 依存関係のセキュリティ対応（2026-10-23）
 
 対象はアプリの依存パッケージと開発・ビルド環境。機能、画面、認証実装、DBスキーマの変更はない。本番への反映には別途再ビルド・デプロイが必要。

@@ -11,19 +11,31 @@ Next.js 16（App Router）+ Supabase。イベント、空き時間登録、企�
 
 ## 2. DBスキーマを適用する
 
-`supabase/migrations/` の `0001` から `0011` を番号順に適用します。既存プロジェクトでは適用済み番号を先に確認し、未適用分だけを実行してください。
+`supabase/migrations/` の `0001` から `0012` を番号順に適用します。既存プロジェクトでは、リンク先と適用履歴を確認し、未適用分だけを実行します。
 
 ```bash
 npx supabase login
 npx supabase link --project-ref <project-ref>
+npx supabase migration list
+npx supabase db push --dry-run
 npx supabase db push
+npx supabase migration list
 ```
 
-SQL Editorでも同じ順序です。続けて `supabase/seed.sql` のメールアドレスを自分のものへ変更して実行し、最初のsuper userをallowlistへ登録します。メンバーの追加・有効化・削除はログイン後の管理画面から行います。`0007_super_user_delete_event.sql` は緊急保守用の完全削除RPC、`0008_google_calendar_sync.sql` はGoogle Calendar同期用ステータス列、`0009_active_members_and_admin_nicknames.sql` は管理一覧・有効メンバー取得RPC、`0011_cancel_event_notifications.sql` はキャンセル通知outboxと原子的なキャンセルRPCを追加します。
+`--dry-run` の結果が想定どおりであることを確認してから適用し、最後の `migration list` で履歴を確認します。SQL Editorで適用する場合も同じ順序です。過去にSQL Editorで適用した場合は、CLIで再適用する前に実際のスキーマとCLIの適用履歴を照合してください。
+
+初回セットアップでは、マイグレーション適用後に `supabase/seed.sql` のメールアドレスを自分のものへ変更して実行し、最初のsuper userをallowlistへ登録します。メンバーの追加・有効化・削除はログイン後の管理画面から行います。
+
+- `0007_super_user_delete_event.sql` は緊急保守用の完全削除RPCを追加します。
+- `0008_google_calendar_sync.sql` はGoogle Calendar同期用ステータス列を追加します。
+- `0009_active_members_and_admin_nicknames.sql` は管理一覧・有効メンバー取得RPCを追加します。
+- `0010_admin_self_access_protection.sql` は管理者が自分のアクセスを無効化・削除する操作を制限します。
+- `0011_cancel_event_notifications.sql` はキャンセル通知outboxと原子的なキャンセルRPCを追加します。
+- `0012_personal_events.sql` は個人イベント用の `events.is_personal` を追加します。既存イベントは共有のままです。個人イベントの閲覧・削除を作成者に限定し、参加登録・キャンセル通知・Google Calendar同期の対象から除外します。
 
 ## 3. ローカル開発・fixture
 
-Node.js 22.23.4（`.nvmrc`）、Docker、Supabase CLIが必要です。Node.jsを切り替える場合は、`package.json` の `engines.node` にあるセキュリティ修正済みバージョンを使ってください。
+Node.js 22.24.0（`.nvmrc`）、Docker、Supabase CLIが必要です。Node.jsを切り替える場合は、`package.json` の `engines.node` にあるセキュリティ修正済みバージョンを使ってください。
 
 ```bash
 npm ci
